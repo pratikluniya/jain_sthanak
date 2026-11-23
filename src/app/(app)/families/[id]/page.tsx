@@ -27,6 +27,8 @@ import { DONATION_KINDS, openYears } from "@/lib/donations";
 import EntryControls, { EntryDetails, StatusBadge } from "../../donations/EntryControls";
 import PanthBadge from "@/components/PanthBadge";
 import { PANTH_SOLID } from "@/lib/panth";
+import AadhaarSuggestions from "@/components/AadhaarSuggestions";
+import { suggestionsFor } from "@/lib/aadhaarSuggest";
 
 export const dynamic = "force-dynamic";
 
@@ -277,6 +279,7 @@ export default async function FamilyPage({ params }: { params: { id: string } })
                 </div>
               </div>
               {m.application && <ApplicationSummary a={m.application} t={t} editHref={canEdit ? `/families/${fam.id}/application?m=${m.id}` : undefined} />}
+              {canEdit && !deleted && <AadhaarSuggestions memberId={m.id} items={suggestionsFor(m)} t={t} />}
               <div className="mt-2 flex flex-wrap gap-2">
                 {canEdit && <Link href={`/families/${fam.id}/member?m=${m.id}`} className="btn-secondary btn-sm">{t.edit}</Link>}
                 {can(s.role, "viewAadhaar") && m.kycFileKey && (

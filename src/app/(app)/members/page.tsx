@@ -73,6 +73,7 @@ export default async function MembersPage({ searchParams }: { searchParams: { q?
               {t[g]} · {gapCounts[g]}
             </Link>
           ))}
+          {can(s.role, "viewAadhaar") && <Link href="/aadhaar-read" className="badge-gray opacity-80 hover:opacity-100">🪪 {t.ar_link}</Link>}
           {gap && <span className="text-xs text-stone-500">{t.gapHelp} <Link href="/members" className="underline">{t.showActive}</Link></span>}
         </div>
       )}

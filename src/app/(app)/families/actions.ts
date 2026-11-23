@@ -14,6 +14,8 @@ import { todayIST } from "@/lib/deceased";
 import type { Panth, PanthStatus, FamilyStatus } from "@prisma/client";
 import { restoreFamily as restoreFamilyRecord, restoreMember as restoreMemberRecord, softDeleteFamily, softDeleteMember } from "@/lib/softDelete";
 import { flashErr, flashOk } from "@/lib/flash";
+import { Prisma } from "@prisma/client";
+import { readMemberAadhaar } from "@/lib/aadhaarSuggest";
 
 const PANTHS: Panth[] = ["STHANAKVASI", "MANDIRMARGI", "TERAPANTH", "DIGAMBAR", "UNKNOWN"];
 
@@ -240,6 +242,11 @@ export async function saveMember(fd: FormData) {
     await prisma.member.updateMany({ where: { familyId, id: { not: id }, deletedAt: null }, data: { isHead: false } });
   }
   await inferHeadGender(familyId);
+  // a new Aadhaar card: read it on this server in the background for a missing DOB / mobile (23 Nov 2026)
+  if (front || back) {
+    if (existing) await prisma.member.update({ where: { id }, data: { aadhaarRead: Prisma.DbNull } });
+    void readMemberAadhaar(id!).catch(() => undefined);
+  }
   const { aadhaarEnc: _omit, ...logged } = data;
   await audit(s.uid, existing ? "update" : "create", "Member", id, logged as object);
   revalidatePath(`/families/${familyId}`);

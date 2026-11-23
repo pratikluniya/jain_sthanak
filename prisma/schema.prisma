@@ -213,6 +213,9 @@ model Member {
   aadhaarLast4   String?
   kycFileKey     String? // Aadhaar front (or the single KYC document)
   aadhaarBackKey String? // Aadhaar back
+  // DOB / mobile read from the uploaded Aadhaar card on our server (src/lib/aadhaarRead.ts): only suggestions,
+  // a volunteer taps Use. Never holds the Aadhaar number.
+  aadhaarRead    Json?
   photoKey       String? // passport-size photo (bucket "photos")
   kycDocType     String? // AADHAAR / PAN / VOTER_ID / OTHER
   kycVerified    Boolean   @default(false)
