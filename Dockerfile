@@ -18,7 +18,8 @@ RUN npx prisma generate && npx next build
 
 FROM node:20-bookworm-slim AS run
 WORKDIR /app
-RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/* \
+# tesseract + poppler: read a missing DOB / mobile from uploaded Aadhaar cards on this server (23 Nov 2026)
+RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates tesseract-ocr tesseract-ocr-eng poppler-utils && rm -rf /var/lib/apt/lists/* \
  && npm install -g prisma@5.22.0 && npm cache clean --force \
  # download the database engines now, while building, not at first start
  && prisma --version

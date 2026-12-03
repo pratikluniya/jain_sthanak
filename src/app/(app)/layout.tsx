@@ -18,6 +18,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     { href: "/voters", label: t.voters, icon: "voters", show: true },
     { href: "/donations", label: t.donations, icon: "receipt", show: true },
     { href: "/receipts", label: t.receipts, icon: "receipt", show: can(s.role, "receipts") },
+    { href: "/old-list", label: t.oldListNav, icon: "voters", show: can(s.role, "settings") },
     { href: "/users", label: t.users, icon: "users", show: can(s.role, "users") },
     { href: "/settings", label: t.settings, icon: "settings", show: can(s.role, "settings") },
   ];

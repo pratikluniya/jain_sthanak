@@ -91,14 +91,17 @@ export interface EligibilityOptions {
 }
 
 export function checkVoter(
-  member: AgeInput & { status: string; application?: { decision: string } | null },
+  member: AgeInput & { status: string; application?: { decision: string } | null; oldList2021?: boolean },
   family: { panth: string; panthStatus: string; status?: string; voterOverride?: string },
   opts: EligibilityOptions,
 ): EligibilityResult {
   const reasons: Reason[] = [];
   const age = ageOn(member, opts.asOfDate);
 
-  if (age.min === null) reasons.push("AGE_UNKNOWN");
+  // 2021 list, no form yet: they voted in 2021, so 18+ without a known age (3 Dec 2026)
+  if (age.min === null) {
+    if (!member.oldList2021) reasons.push("AGE_UNKNOWN");
+  }
   else if (age.min >= VOTING_AGE) {
     /* ok */
   } else if (age.max !== null && age.max >= VOTING_AGE) reasons.push("AGE_BORDERLINE");
