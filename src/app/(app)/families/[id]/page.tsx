@@ -272,6 +272,7 @@ export default async function FamilyPage({ params }: { params: { id: string } })
                     <span className="badge-red">{t[m.status]}{m.status === "DECEASED" && m.dateOfDeath ? ` · ${m.dateOfDeath.toLocaleDateString("en-IN")}` : ""}</span>
                   )}
                   {m.status === "DECEASED" && !m.dateOfDeath && <span className="badge-amber">⚠ {t.missingDod}</span>}
+                  {m.oldList2021 && <span className="badge-amber">{t.oldListTag}</span>}
                   {!deleted && fam.status !== "MOVED_OUT" && memberGaps(m).map((g) => <span key={g} className="badge-red">{t[g]}</span>)}
                 </div>
               </div>

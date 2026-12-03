@@ -138,7 +138,7 @@ export const VOTER_MEMBER_SELECT = {
   firstNameEn: true, middleNameEn: true, surnameEn: true, searchKey: true, isHead: true, relation: true, relationRaw: true,
   gender: true, age: true, ageRecordedOn: true, dob: true, education: true, occupation: true, mobile: true, bloodGroup: true,
   status: true, dateOfDeath: true, voterNo: true, kycFileKey: true, kycDocType: true, aadhaarBackKey: true, photoKey: true,
-  application: { select: { decision: true } },
+  application: { select: { decision: true } }, oldList2021: true,
 } satisfies Prisma.MemberSelect;
 export const VOTER_FAMILY_SELECT = {
   id: true, code: true, headName: true, headNameEn: true, address: true, addressEn: true, area: true,

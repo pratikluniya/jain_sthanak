@@ -201,6 +201,9 @@ model Member {
   movedWithFamily    Boolean   @default(false)
 
   voterNo Int? @unique // fixed voter number, assigned once
+  // Added from the 2021 voter-member list without a form (decided 3 Dec 2026): counted as 18+ while no age or
+  // DOB is known (they voted in 2021); shown with "जुनी यादी · फॉर्म बाकी" so volunteers still collect the form.
+  oldList2021 Boolean @default(false)
 
   // Joined through an individual membership application (सभासद अर्ज), e.g. a newly married wife
   application MembershipApplication?
@@ -368,4 +371,37 @@ model AuditLog {
 
   @@index([entity, entityId])
   @@index([createdAt])
+}
+
+// People on the 2021 voter-member list who did not fill a form (3 Dec 2026). Loaded once as pending entries for
+// the Admin to review on /old-list: add to an existing family, start a new family, or skip. Not members until added.
+enum OldListStatus {
+  PENDING
+  ADDED
+  SKIPPED
+}
+
+model OldListEntry {
+  id          String        @id @default(cuid())
+  oldSerial   Int           @unique // अ.क्र. on the 2021 list
+  listNo      Int           @default(0) // क्र. on the "not filled" list given to the Sangh
+  raw         String // name as printed, e.g. "सौ. ओस्तवाल मनिषा अजित"
+  title       String        @default("")
+  firstName   String
+  middleName  String        @default("")
+  surname     String
+  gender      Gender        @default(UNKNOWN)
+  address     String        @default("")
+  groupKey    String        @default("") // entries proposed as one family share this key
+  suggestion  Json? // { kind, text, code?, relation? } prepared from the old list and the app data
+  status      OldListStatus @default(PENDING)
+  skipReason  String        @default("")
+  memberId    String? // the member created when added
+  familyId    String? // the family the member went to
+  newFamily   Boolean       @default(false) // the family was started from this entry
+  decidedById String?
+  decidedAt   DateTime?
+  createdAt   DateTime      @default(now())
+
+  @@index([status])
 }
