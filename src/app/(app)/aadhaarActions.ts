@@ -7,9 +7,9 @@ import { requireSession } from "@/lib/session";
 import { audit } from "@/lib/audit";
 import { computeSearchKey } from "@/lib/members";
 import { ageFromDobString } from "@/lib/eligibility";
-import { asRead, readMemberAadhaar, suggestionsFor, UNREAD_WHERE, type SuggestField } from "@/lib/aadhaarSuggest";
+import { asRead, readMemberAadhaar, suggestionsFor, unreadMemberIds, type SuggestField } from "@/lib/aadhaarSuggest";
 
-const FIELDS: SuggestField[] = ["dob", "age", "mobile"];
+const FIELDS: SuggestField[] = ["dob", "age", "mobile", "aadhaar"];
 
 export async function useAadhaarSuggestion(fd: FormData) {
   const s = await requireSession("edit");
@@ -30,6 +30,9 @@ export async function useAadhaarSuggestion(fd: FormData) {
     await prisma.member.update({ where: { id }, data: { dob: new Date(sug.value), age: Number(ageFromDobString(sug.value)), ageRecordedOn: new Date() } });
   } else if (field === "age") {
     await prisma.member.update({ where: { id }, data: { age: Number(sug.value), ageRecordedOn: new Date() } });
+  } else if (field === "aadhaar") {
+    // the number stays encrypted from the card to the member (never in plain text, never in the change log)
+    await prisma.member.update({ where: { id }, data: { aadhaarEnc: read.aadhaarEnc, aadhaarLast4: read.aadhaarLast4 } });
   } else {
     await prisma.member.update({ where: { id }, data: { mobile: sug.value, searchKey: computeSearchKey({ ...m, mobile: sug.value }, m.family.code) } });
   }
@@ -41,8 +44,8 @@ export async function useAadhaarSuggestion(fd: FormData) {
 /** Read the next few cards that are waiting (a few at a time so the request never runs too long). */
 export async function readWaitingCards() {
   const s = await requireSession("viewAadhaar");
-  const batch = await prisma.member.findMany({ where: UNREAD_WHERE, select: { id: true }, orderBy: { updatedAt: "asc" }, take: 15 });
-  for (const m of batch) await readMemberAadhaar(m.id);
+  const batch = await unreadMemberIds(15);
+  for (const id of batch) await readMemberAadhaar(id);
   await audit(s.uid, "aadhaar-read-batch", "Member", null, { count: batch.length });
   revalidatePath("/aadhaar-read");
 }

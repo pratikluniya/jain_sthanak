@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { getDict, getLang } from "@/lib/i18n";
 import { requireSession } from "@/lib/session";
 import { memberFullName } from "@/lib/members";
-import { suggestionsFor, UNREAD_WHERE } from "@/lib/aadhaarSuggest";
+import { suggestionsFor, unreadMemberIds } from "@/lib/aadhaarSuggest";
 import AadhaarSuggestions from "@/components/AadhaarSuggestions";
 import { readWaitingCards } from "../aadhaarActions";
 
@@ -15,10 +15,10 @@ export default async function AadhaarReadPage() {
   await requireSession("viewAadhaar");
   const t = getDict();
   const en = getLang() === "en";
-  const waiting = await prisma.member.count({ where: UNREAD_WHERE });
+  const waiting = (await unreadMemberIds()).length;
   const read = await prisma.member.findMany({
-    where: { deletedAt: null, status: { notIn: ["DECEASED", "MOVED_OUT"] }, family: { deletedAt: null }, NOT: { aadhaarRead: { equals: Prisma.DbNull } }, OR: [{ mobile: "" }, { dob: null }] },
-    select: { id: true, title: true, firstName: true, middleName: true, surname: true, firstNameEn: true, middleNameEn: true, surnameEn: true, mobile: true, dob: true, age: true, aadhaarRead: true, family: { select: { id: true, code: true } } },
+    where: { deletedAt: null, status: { notIn: ["DECEASED", "MOVED_OUT"] }, family: { deletedAt: null }, NOT: { aadhaarRead: { equals: Prisma.DbNull } }, OR: [{ mobile: "" }, { dob: null }, { aadhaarEnc: null }] },
+    select: { id: true, title: true, firstName: true, middleName: true, surname: true, firstNameEn: true, middleNameEn: true, surnameEn: true, mobile: true, dob: true, age: true, aadhaarEnc: true, aadhaarRead: true, family: { select: { id: true, code: true } } },
   });
   const toCheck = read.map((m) => ({ m, items: suggestionsFor(m) })).filter((x) => x.items.length > 0);
 

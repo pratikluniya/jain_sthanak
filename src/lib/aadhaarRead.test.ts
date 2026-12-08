@@ -20,3 +20,15 @@ test("front and back are merged; a full date beats a year", () => {
   assert.deepEqual(mergeFound({ yob: 1960 }, { dob: "1960-04-02", mobile: "9876543210" }), { dob: "1960-04-02", mobile: "9876543210" });
   assert.deepEqual(mergeFound({ dob: "1970-01-02" }, { dob: "1971-01-02" }), { dob: "1970-01-02" });
 });
+
+test("Aadhaar number: check digit, VID and misreads (8 Dec 2026)", async () => {
+  const { findAadhaarNumber, verhoeffOk } = await import("./aadhaarRead");
+  assert.equal(verhoeffOk("234567890124"), true);
+  assert.equal(verhoeffOk("234567890125"), false);
+  assert.equal(findAadhaarNumber("Smita Sabadra\nDOB: 12/03/1968\n2345 6789 0124\nमेरा आधार"), "234567890124");
+  assert.equal(findAadhaarNumber("२३४५ ६७८९ ०१२४"), "234567890124", "Devanagari digits");
+  assert.equal(findAadhaarNumber("1234 5678 9012"), undefined, "starts with 1 / bad check digit");
+  assert.equal(findAadhaarNumber("2345 6789 0125"), undefined, "one digit misread");
+  assert.equal(findAadhaarNumber("VID : 9876 5432 1012 3456"), undefined, "16-digit VID");
+  assert.equal(findAadhaarNumber("VID: 9876 5432 1012"), undefined, "after the word VID");
+});
