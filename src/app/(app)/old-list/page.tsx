@@ -6,7 +6,7 @@ import { getLang } from "@/lib/i18n";
 import { requireSession } from "@/lib/session";
 import { RELATIONS } from "@/lib/relations";
 import { matchesSearch, searchKey } from "@/lib/normalize";
-import { asSuggestion, SKIP_REASONS } from "@/lib/oldList";
+import { asSuggestion, inGroupsTab, SKIP_REASONS } from "@/lib/oldList";
 import { addToFamily, loadOldList, skipEntry, startFamily, undoEntry } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +17,7 @@ const T = {
     groups: "कुटुंब गट", singles: "एकटे", added: "जोडलेले", skipped: "वगळलेले", search: "शोधा", searchPh: "नाव, पत्ता, जुना अ.क्र.",
     suggestion: "सुचवलेले", note: "टीप", addTo: "या कुटुंबात जोडा", code: "कुटुंब क्र.", relation: "नाते", add: "जोडा", newFam: "नवीन कुटुंब (प्रमुख)",
     skip: "वगळा", undo: "बदला (परत तपासायला)", group: "गट", oldNo: "जुना अ.क्र.", listNo: "क्र.", load: "यादी लोड करा", loadHelp: "तयार केलेली फाइल (old-list-review-entries.json) निवडा.", empty: "काही नाही.",
-    toFamily: "कुटुंब", newFamilyMade: "नवीन कुटुंब",
+    toFamily: "कुटुंब", newFamilyMade: "नवीन कुटुंब", download: "Excel डाउनलोड", downloadHelp: "अजून न जोडलेले (कुटुंब गट, एकटे) आणि वगळलेले (कारणासह)",
     reasons: { IN_APP: "ॲपमध्ये आधीच आहे", DECEASED: "निधन", MOVED_OUT: "स्थलांतर", MARRIED_OUT: "लग्न होऊन बाहेर गावी", OTHER: "इतर" },
   },
   en: {
@@ -25,7 +25,7 @@ const T = {
     groups: "Family groups", singles: "Single", added: "Added", skipped: "Skipped", search: "Search", searchPh: "Name, address, old no.",
     suggestion: "Suggested", note: "Note", addTo: "Add to family", code: "Family no.", relation: "Relation", add: "Add", newFam: "New family (head)",
     skip: "Skip", undo: "Undo (back to review)", group: "Group", oldNo: "Old no.", listNo: "No.", load: "Load list", loadHelp: "Choose the prepared file (old-list-review-entries.json).", empty: "Nothing here.",
-    toFamily: "Family", newFamilyMade: "new family",
+    toFamily: "Family", newFamilyMade: "new family", download: "Download Excel", downloadHelp: "Not added yet (family groups, single) and skipped (with reason)",
     reasons: { IN_APP: "Already in the app", DECEASED: "Deceased", MOVED_OUT: "Moved out", MARRIED_OUT: "Married, lives elsewhere", OTHER: "Other" },
   },
 };
@@ -60,7 +60,7 @@ export default async function OldListPage({ searchParams }: { searchParams: { ta
   const groupFamily = new Map<string, string>();
   for (const e of all) if (e.groupKey && e.newFamily && e.familyId && fams.get(e.familyId)) groupFamily.set(e.groupKey, fams.get(e.familyId)!);
 
-  const isGroup = (e: (typeof all)[number]) => !!e.groupKey || ["family", "inApp"].includes(asSuggestion(e.suggestion)?.kind ?? "");
+  const isGroup = inGroupsTab;
   const counts = {
     groups: all.filter((e) => e.status === "PENDING" && isGroup(e)).length,
     singles: all.filter((e) => e.status === "PENDING" && !isGroup(e)).length,
@@ -92,6 +92,10 @@ export default async function OldListPage({ searchParams }: { searchParams: { ta
     <div className="space-y-3">
       <h1 className="page-title">{t.title}</h1>
       <p className="text-sm text-stone-600">{t.help}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm text-stone-600">{t.downloadHelp}</span>
+        <a href="/api/old-list/export" data-download className="btn-secondary btn-sm">⬇ {t.download}</a>
+      </div>
       <div className="flex flex-wrap gap-2 text-sm">
         {tabLink("groups", t.groups)}
         {tabLink("singles", t.singles)}

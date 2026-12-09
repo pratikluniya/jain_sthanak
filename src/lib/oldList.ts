@@ -50,3 +50,8 @@ export function asSuggestion(v: unknown): OldListSuggestion | null {
 export function headNameOf(e: { title: string; firstName: string; middleName: string; surname: string }) {
   return [appTitle(e.title), e.firstName, e.middleName, e.surname].map((x) => x.trim()).filter(Boolean).join(" ");
 }
+
+/** Shown under "family groups" (proposed family, matching app family, or maybe already in the app) rather than "single". */
+export function inGroupsTab(e: { groupKey: string; suggestion: unknown }): boolean {
+  return !!e.groupKey || ["family", "inApp"].includes(asSuggestion(e.suggestion)?.kind ?? "");
+}
