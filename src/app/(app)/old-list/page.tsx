@@ -17,7 +17,7 @@ const T = {
     groups: "कुटुंब गट", singles: "एकटे", added: "जोडलेले", skipped: "वगळलेले", search: "शोधा", searchPh: "नाव, पत्ता, जुना अ.क्र.",
     suggestion: "सुचवलेले", note: "टीप", addTo: "या कुटुंबात जोडा", code: "कुटुंब क्र.", relation: "नाते", add: "जोडा", newFam: "नवीन कुटुंब (प्रमुख)",
     skip: "वगळा", undo: "बदला (परत तपासायला)", group: "गट", oldNo: "जुना अ.क्र.", listNo: "क्र.", load: "यादी लोड करा", loadHelp: "तयार केलेली फाइल (old-list-review-entries.json) निवडा.", empty: "काही नाही.",
-    toFamily: "कुटुंब", newFamilyMade: "नवीन कुटुंब", download: "Excel डाउनलोड", hints: "ॲपमधील याच आडनावाची कुटुंबे", reload: "नवीन यादी लोड करा (न ठरवलेले अद्ययावत होतील)", downloadHelp: "अजून न जोडलेले (कुटुंब गट, एकटे) आणि वगळलेले (कारणासह)",
+    toFamily: "कुटुंब", newFamilyMade: "नवीन कुटुंब", download: "Excel डाउनलोड", print: "प्रिंट", hints: "ॲपमधील याच आडनावाची कुटुंबे", reload: "नवीन यादी लोड करा (न ठरवलेले अद्ययावत होतील)", downloadHelp: "अजून न जोडलेले (कुटुंब गट, एकटे) आणि वगळलेले (कारणासह)",
     reasons: { IN_APP: "ॲपमध्ये आधीच आहे", DECEASED: "निधन", MOVED_OUT: "स्थलांतर", MARRIED_OUT: "लग्न होऊन बाहेर गावी", OTHER: "इतर" },
   },
   en: {
@@ -25,7 +25,7 @@ const T = {
     groups: "Family groups", singles: "Single", added: "Added", skipped: "Skipped", search: "Search", searchPh: "Name, address, old no.",
     suggestion: "Suggested", note: "Note", addTo: "Add to family", code: "Family no.", relation: "Relation", add: "Add", newFam: "New family (head)",
     skip: "Skip", undo: "Undo (back to review)", group: "Group", oldNo: "Old no.", listNo: "No.", load: "Load list", loadHelp: "Choose the prepared file (old-list-review-entries.json).", empty: "Nothing here.",
-    toFamily: "Family", newFamilyMade: "new family", download: "Download Excel", hints: "App families with this surname", reload: "Load a newer list (undecided entries are updated)", downloadHelp: "Not added yet (family groups, single) and skipped (with reason)",
+    toFamily: "Family", newFamilyMade: "new family", download: "Download Excel", print: "Print", hints: "App families with this surname", reload: "Load a newer list (undecided entries are updated)", downloadHelp: "Not added yet (family groups, single) and skipped (with reason)",
     reasons: { IN_APP: "Already in the app", DECEASED: "Deceased", MOVED_OUT: "Moved out", MARRIED_OUT: "Married, lives elsewhere", OTHER: "Other" },
   },
 };
@@ -94,7 +94,11 @@ export default async function OldListPage({ searchParams }: { searchParams: { ta
       <p className="text-sm text-stone-600">{t.help}</p>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-stone-600">{t.downloadHelp}</span>
-        <a href="/api/old-list/export" data-download className="btn-secondary btn-sm">⬇ {t.download}</a>
+        <span className="flex flex-wrap gap-2">
+          <a href="/api/old-list/export" data-download className="btn-secondary btn-sm">⬇ {t.download}</a>
+          <a href="/print/old-list?pdf=1" target="_blank" rel="noopener" className="btn-secondary btn-sm">⬇ PDF</a>
+          <a href="/print/old-list" target="_blank" rel="noopener" className="btn-secondary btn-sm">🖨 {t.print}</a>
+        </span>
       </div>
       <div className="flex flex-wrap gap-2 text-sm">
         {tabLink("groups", t.groups)}
