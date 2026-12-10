@@ -17,7 +17,7 @@ const T = {
     groups: "कुटुंब गट", singles: "एकटे", added: "जोडलेले", skipped: "वगळलेले", search: "शोधा", searchPh: "नाव, पत्ता, जुना अ.क्र.",
     suggestion: "सुचवलेले", note: "टीप", addTo: "या कुटुंबात जोडा", code: "कुटुंब क्र.", relation: "नाते", add: "जोडा", newFam: "नवीन कुटुंब (प्रमुख)",
     skip: "वगळा", undo: "बदला (परत तपासायला)", group: "गट", oldNo: "जुना अ.क्र.", listNo: "क्र.", load: "यादी लोड करा", loadHelp: "तयार केलेली फाइल (old-list-review-entries.json) निवडा.", empty: "काही नाही.",
-    toFamily: "कुटुंब", newFamilyMade: "नवीन कुटुंब", download: "Excel डाउनलोड", downloadHelp: "अजून न जोडलेले (कुटुंब गट, एकटे) आणि वगळलेले (कारणासह)",
+    toFamily: "कुटुंब", newFamilyMade: "नवीन कुटुंब", download: "Excel डाउनलोड", hints: "ॲपमधील याच आडनावाची कुटुंबे", reload: "नवीन यादी लोड करा (न ठरवलेले अद्ययावत होतील)", downloadHelp: "अजून न जोडलेले (कुटुंब गट, एकटे) आणि वगळलेले (कारणासह)",
     reasons: { IN_APP: "ॲपमध्ये आधीच आहे", DECEASED: "निधन", MOVED_OUT: "स्थलांतर", MARRIED_OUT: "लग्न होऊन बाहेर गावी", OTHER: "इतर" },
   },
   en: {
@@ -25,7 +25,7 @@ const T = {
     groups: "Family groups", singles: "Single", added: "Added", skipped: "Skipped", search: "Search", searchPh: "Name, address, old no.",
     suggestion: "Suggested", note: "Note", addTo: "Add to family", code: "Family no.", relation: "Relation", add: "Add", newFam: "New family (head)",
     skip: "Skip", undo: "Undo (back to review)", group: "Group", oldNo: "Old no.", listNo: "No.", load: "Load list", loadHelp: "Choose the prepared file (old-list-review-entries.json).", empty: "Nothing here.",
-    toFamily: "Family", newFamilyMade: "new family", download: "Download Excel", downloadHelp: "Not added yet (family groups, single) and skipped (with reason)",
+    toFamily: "Family", newFamilyMade: "new family", download: "Download Excel", hints: "App families with this surname", reload: "Load a newer list (undecided entries are updated)", downloadHelp: "Not added yet (family groups, single) and skipped (with reason)",
     reasons: { IN_APP: "Already in the app", DECEASED: "Deceased", MOVED_OUT: "Moved out", MARRIED_OUT: "Married, lives elsewhere", OTHER: "Other" },
   },
 };
@@ -129,6 +129,16 @@ export default async function OldListPage({ searchParams }: { searchParams: { ta
                     <div className="rounded-lg bg-sky-50 border border-sky-200 p-2 text-sm">
                       <span className="text-xs font-semibold text-sky-800">{t.suggestion}: </span>{sug.text}
                       {sug.note && <div className="text-xs text-stone-600 mt-1">{t.note}: {sug.note}</div>}
+                      {sug.hints && sug.hints.length > 0 && (
+                        <div className="mt-1 text-xs text-stone-700">
+                          <span className="font-semibold">{t.hints}:</span>
+                          <ul className="list-disc pl-5">
+                            {sug.hints.map((h) => (
+                              <li key={h.code}><a href={`/families?q=${encodeURIComponent(h.code)}`} target="_blank" className="underline">{h.text}</a></li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
                   )}
                   {e.status === "PENDING" ? (
@@ -177,6 +187,13 @@ export default async function OldListPage({ searchParams }: { searchParams: { ta
           </div>
         ))}
       </div>
+      <details className="card p-3 text-sm">
+        <summary className="cursor-pointer">{t.reload}</summary>
+        <form action={loadOldList} className="mt-2 space-y-2">
+          <input type="file" name="file" accept="application/json,.json" required className="input" />
+          <button className="btn-secondary btn-sm">{t.load}</button>
+        </form>
+      </details>
     </div>
   );
 }

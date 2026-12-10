@@ -29,11 +29,22 @@ export async function loadOldList(fd: FormData) {
     parsed = null;
   }
   if (!parsed?.success) return flashErr("error");
-  const r = await prisma.oldListEntry.createMany({
-    data: parsed.data.entries.map((e) => ({ ...e, suggestion: e.suggestion as Prisma.InputJsonValue })),
-    skipDuplicates: true,
-  });
-  await audit(s.uid, "old-list-load", "OldListEntry", null, { loaded: r.count, inFile: parsed.data.entries.length });
+  // new people are added; people not decided yet get the newer suggestion, group and hints; decided ones stay as they are
+  const existing = new Map((await prisma.oldListEntry.findMany({ select: { oldSerial: true, status: true } })).map((e) => [e.oldSerial, e.status]));
+  let added = 0;
+  let updated = 0;
+  for (const e of parsed.data.entries) {
+    const data = { ...e, suggestion: e.suggestion as Prisma.InputJsonValue };
+    const st = existing.get(e.oldSerial);
+    if (!st) {
+      await prisma.oldListEntry.create({ data });
+      added++;
+    } else if (st === "PENDING") {
+      await prisma.oldListEntry.update({ where: { oldSerial: e.oldSerial }, data });
+      updated++;
+    }
+  }
+  await audit(s.uid, "old-list-load", "OldListEntry", null, { added, updated, inFile: parsed.data.entries.length });
   flashOk("saved");
   done();
 }

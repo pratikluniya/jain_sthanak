@@ -14,6 +14,7 @@ const Suggestion = z.object({
   code: z.string().optional(),
   relation: z.string().optional(),
   note: z.string().optional(),
+  hints: z.array(z.object({ code: z.string(), text: z.string() })).max(5).optional(), // app families with the same surname
 });
 export type OldListSuggestion = z.infer<typeof Suggestion>;
 
